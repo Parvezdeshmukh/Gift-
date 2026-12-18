@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A gift for Soo</title>
+<meta name="claude:search" content="An anime-style romantic game-like gift under a twilight sky with falling cherry blossom petals. The viewer pulls back a bow at the bottom, aims at a floating gift box and releases the arrow. When the arrow hits, the box bursts open with hearts and a dialogue-box apology message is typed out in English, then switches to its Urdu translation, and closes by itself after ten seconds. Tapping the opened gift shows it again.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#2b1b4d; --sky2:#8a4f9e; --sky3:#ffb3c7;
+  --box:#ff8fb1; --box2:#e8638f; --lid:#ffa8c5; --ribbon:#fff4fa; --glow:#ffd6e6;
+  --card:rgba(255,248,252,.94); --ink:#5a2a48; --name:#e8638f; --hint:#ffeaf3;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --card:rgba(44,24,52,.92); --ink:#ffe6f1; --name:#ff9cc0; }
+}
+:root[data-theme="dark"]{ --card:rgba(44,24,52,.92); --ink:#ffe6f1; --name:#ff9cc0; }
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(180deg,var(--sky1),var(--sky2) 62%,var(--sky3));font-family:"Hiragino Maru Gothic ProN","Quicksand","Trebuchet MS",system-ui,sans-serif;overflow:hidden;position:relative;overscroll-behavior:none}
+.stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 8%,#fff,transparent),radial-gradient(2px 2px at 55% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 9%,#fff,transparent),radial-gradient(2px 2px at 90% 24%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 34%,#fff,transparent),radial-gradient(1.5px 1.5px at 68% 30%,#fff,transparent);animation:tw 3.5s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+.moon{position:absolute;top:calc(env(safe-area-inset-top,0px) + 4%);right:8%;width:48px;height:48px;border-radius:50%;background:#fff6dd;box-shadow:0 0 40px 12px rgba(255,236,190,.55)}
+.petal{position:absolute;top:-30px;width:12px;height:9px;background:#ffd0e0;border-radius:80% 0 80% 0;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
+.stage{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:18px;padding:calc(env(safe-area-inset-top,0px) + 11vh) 16px 0;z-index:2}
+.gift{position:relative;width:min(190px,50vw);aspect-ratio:1/1.05;cursor:default;user-select:none;-webkit-user-select:none;background:none;border:0;padding:0;color:inherit;filter:drop-shadow(0 0 22px var(--glow));animation:float 3s ease-in-out infinite;transition:filter .3s}
+@keyframes float{50%{transform:translateY(-8px)}}
+.gift.locked{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 34px #fff)}
+.gift:focus-visible{outline:3px solid #fff;outline-offset:10px;border-radius:14px}
+.base{position:absolute;left:5%;right:5%;bottom:0;height:68%;background:linear-gradient(90deg,var(--box2),var(--box) 30%,var(--box) 70%,var(--box2));border-radius:8px 8px 16px 16px}
+.base::after,.lid::after{content:"";position:absolute;left:44%;width:12%;top:0;bottom:0;background:var(--ribbon);opacity:.95}
+.lid{position:absolute;left:0;right:0;top:12%;height:26%;background:var(--lid);border-radius:10px;transform-origin:10% 100%;transition:transform .8s cubic-bezier(.3,1.4,.5,1),opacity .7s .3s;z-index:3}
+.bow{position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:34px;line-height:1;z-index:2}
+.note{position:absolute;left:12%;right:12%;bottom:12%;height:44%;background:#fff;border-radius:6px;z-index:1;opacity:0;transition:transform .9s .3s,opacity .5s .3s}
+.gift.open{animation:none}
+.gift.open .lid{transform:translate(-35%,-170%) rotate(-30deg);opacity:0}
+.gift.open .note{transform:translateY(-70%);opacity:1}
+.gift.shake{animation:shake .4s}
+@keyframes shake{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.hint{font-size:1.05rem;color:var(--hint);text-align:center;text-shadow:0 1px 8px rgba(60,20,70,.6);transition:opacity .4s;max-width:88vw}
+.hint small{display:block;margin-top:4px;opacity:.9;font-size:.88rem}
+#cv{position:absolute;inset:0;width:100%;height:100%;z-index:4;touch-action:none;transition:opacity .6s}
+body.open #cv{opacity:0;pointer-events:none}
+.burst{position:absolute;left:50%;top:30%;font-size:22px;pointer-events:none;animation:pop 1.6s ease-out forwards;z-index:5}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2);opacity:0}}
+.msg{width:min(440px,90vw);background:var(--card);color:var(--ink);border:2px solid #ffc2d8;border-radius:18px;padding:26px 20px 14px;position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4%);transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:opacity .7s .6s,transform .7s .6s;box-shadow:0 10px 40px rgba(60,10,70,.4);z-index:6}
+.msg .tag{position:absolute;top:-15px;left:18px;background:var(--name);color:#fff;padding:3px 16px;border-radius:999px;font-weight:700;font-size:.95rem}
+.msg h1{font-size:1.4rem;margin:0 0 8px;line-height:1.3;min-height:1.9em}
+.msg p{margin:0 0 8px;font-size:1.02rem;line-height:1.6;min-height:3.2em}
+.msg .jp{display:block;font-size:.9rem;color:var(--name);text-align:right}
+.pages{display:grid}
+.pg{grid-area:1/1;transition:opacity .7s}
+.pg.ur{opacity:0;visibility:hidden;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Geeza Pro","Segoe UI",Tahoma,serif}
+.pg.ur h1{font-size:1.2rem;line-height:2;min-height:0}
+.pg.ur p{font-size:1rem;line-height:2.1;min-height:0}
+.pages.u .pg:first-child{opacity:0}
+.pages.u .ur{opacity:1;visibility:visible}
+body.open .msg{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.open .hint{opacity:0}
+body.closed .msg{opacity:0;transform:translate(-50%,20px);pointer-events:none;transition-delay:0s}
+body.closed .hint{opacity:1}
+body.closed .gift{cursor:pointer}
+body.open .gift{transform:translateY(-3vh) scale(.78);transition:transform .9s .2s}
+@media (prefers-reduced-motion: reduce){ .stars,.petal,.gift{animation:none!important} .petal,.burst{display:none} .msg,.lid,.note{transition-duration:.01s!important;transition-delay:0s!important} }
+</style>
+</head>
+<body>
+<div class="stars"></div><div class="moon"></div>
+<main class="stage">
+  <button class="gift" id="gift" aria-label="Gift box. Pull the bow at the bottom back and release to shoot the arrow at it. Or press Enter to open.">
+    <div class="note" aria-hidden="true"></div>
+    <div class="base"></div>
+    <div class="lid"><div class="bow">🎀</div></div>
+  </button>
+  <div class="hint" id="hint"><span id="h1">Ek gift aapke liye… 💌</span><small id="tip">Neeche kahin se kheencho, gift ki taraf nishana lagao aur chhod do 🏹</small></div>
+  <section class="msg" id="msg" aria-live="polite">
+    <span class="tag">Soo</span>
+    <div class="pages">
+      <div class="pg">
+        <h1 id="l1"></h1>
+        <p id="l2"></p>
+        <p id="l3"></p>
+      </div>
+      <div class="pg ur" lang="ur" dir="rtl">
+        <h1>سو، براہِ کرم میری معافی قبول کر لیں۔</h1>
+        <p>آپ کو دکھ پہنچانے پر میں بے حد شرمندہ ہوں۔ آپ کے ساتھ ایسا ہرگز نہیں ہونا چاہیے تھا، اور مجھے افسوس ہے کہ میں نے آپ کو اداس کیا۔</p>
+        <p>آپ میری زندگی کی سب سے خوبصورت چیزوں میں سے ایک ہیں، اور میری ہمیشہ یہی کوشش رہے گی کہ سب کچھ ٹھیک ہو جائے۔ براہِ کرم مجھے معاف کر دیجیے۔ 💗</p>
+      </div>
+    </div>
+    <span class="jp">ごめんね 🌸</span>
+  </section>
+</main>
+<canvas id="cv"></canvas>
+<script>
+(function(){
+  var g=document.getElementById('gift'), tip=document.getElementById('tip'), cv=document.getElementById('cv'), cx=cv.getContext('2d');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done=false, mode='idle', W,H,B, start,v={x:0,y:0},m=0, pos,dir,speed,homing=false, lt=0;
+  var MAXP=130, ASSIST=0.42;
+  for(var i=0;i<22;i++){
+    var p=document.createElement('span'); p.className='petal';
+    p.style.left=(Math.random()*100)+'%';
+    p.style.setProperty('--dx',(Math.random()*120-60)+'px');
+    p.style.animationDuration=(7+Math.random()*7)+'s';
+    p.style.animationDelay=(-Math.random()*12)+'s';
+    document.body.appendChild(p);
+  }
+  function size(){var d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);B={x:W/2,y:H*0.82};}
+  size(); addEventListener('resize',size);
+  function gc(){var r=g.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r:r.width*0.42};}
+  function dirNow(){return m>0?{x:-v.x/m,y:-v.y/m}:{x:0,y:-1};}
+  function locked(d){var G=gc(),a=Math.atan2(G.y-B.y,G.x-B.x),b=Math.atan2(d.y,d.x);return Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<ASSIST;}
+  cv.addEventListener('pointerdown',function(e){
+    if(done||mode==='fly'||mode==='stuck')return;
+    mode='aim'; start={x:e.clientX,y:e.clientY}; v={x:0,y:0}; m=0;
+    try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(mode!=='aim')return;
+    var dx=e.clientX-start.x, dy=e.clientY-start.y, l=Math.hypot(dx,dy);
+    m=Math.min(l,MAXP); if(l>0){v.x=dx/l*m; v.y=dy/l*m;}
+  });
+  function up(){
+    if(mode!=='aim')return;
+    g.classList.remove('locked');
+    if(m<35){mode='idle'; m=0; tip.textContent='Thoda aur peeche kheencho, phir chhodo 🏹'; return;}
+    var d=dirNow(), L=m*0.5, t={x:B.x+d.x*(21-L+74),y:B.y+d.y*(21-L+74)};
+    homing=locked(d); pos=t; dir=d; speed=700+(m/MAXP)*500; mode='fly'; m=0;
+  }
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  function step(dt){
+    if(mode==='aim'){g.classList.toggle('locked',locked(dirNow()));}
+    if(mode!=='fly')return;
+    if(homing){
+      var G=gc(),dx=G.x-pos.x,dy=G.y-pos.y,dist=Math.hypot(dx,dy)||1,k=Math.min(1,dt*7);
+      var nx=dir.x+(dx/dist-dir.x)*k, ny=dir.y+(dy/dist-dir.y)*k, nl=Math.hypot(nx,ny)||1;
+      dir={x:nx/nl,y:ny/nl};
+      if(dist<G.r*0.6){mode='stuck'; g.classList.add('shake'); setTimeout(open,450); return;}
+    }
+    pos={x:pos.x+dir.x*speed*dt,y:pos.y+dir.y*speed*dt};
+    if(pos.x<-90||pos.x>W+90||pos.y<-90||pos.y>H+90){mode='idle'; tip.textContent='Nishana thoda chuk gaya 🙈 Gift ki taraf seedha karke dobara try karo';}
+  }
+  function arrow(x,y,d,len){
+    var tx=x-d.x*len,ty=y-d.y*len,px=-d.y,py=d.x;
+    cx.lineCap='round'; cx.strokeStyle='#fff0f6'; cx.lineWidth=3; cx.setLineDash([]);
+    cx.beginPath(); cx.moveTo(tx,ty); cx.lineTo(x,y); cx.stroke();
+    cx.fillStyle='#ff5d8f'; cx.beginPath(); cx.moveTo(x+d.x*6,y+d.y*6); cx.lineTo(x-d.x*10+px*7,y-d.y*10+py*7); cx.lineTo(x-d.x*10-px*7,y-d.y*10-py*7); cx.closePath(); cx.fill();
+    cx.strokeStyle='#ff8fb1'; cx.lineWidth=3;
+    for(var s=-1;s<=1;s+=2){cx.beginPath(); cx.moveTo(tx+d.x*8,ty+d.y*8); cx.lineTo(tx-d.x*4+px*5*s,ty-d.y*4+py*5*s); cx.stroke();}
+  }
+  function bow(d,L,withArrow,power){
+    var th=Math.atan2(d.y,d.x), R=52, a1=th-1.15, a2=th+1.15;
+    var E1={x:B.x+R*Math.cos(a1),y:B.y+R*Math.sin(a1)}, E2={x:B.x+R*Math.cos(a2),y:B.y+R*Math.sin(a2)};
+    var N={x:B.x+d.x*(21-L),y:B.y+d.y*(21-L)};
+    cx.setLineDash([]); cx.lineCap='round'; cx.strokeStyle='#ffe3ef'; cx.lineWidth=6;
+    cx.beginPath(); cx.arc(B.x,B.y,R,a1,a2); cx.stroke();
+    cx.lineWidth=1.6; cx.strokeStyle='rgba(255,255,255,.9)';
+    cx.beginPath(); cx.moveTo(E1.x,E1.y); cx.lineTo(N.x,N.y); cx.lineTo(E2.x,E2.y); cx.stroke();
+    if(withArrow){
+      arrow(N.x+d.x*74,N.y+d.y*74,d,74);
+      if(power>0){
+        cx.strokeStyle='rgba(255,255,255,'+(0.3+0.5*power)+')'; cx.lineWidth=2.5; cx.setLineDash([4,11]);
+        var s={x:N.x+d.x*80,y:N.y+d.y*80};
+        cx.beginPath(); cx.moveTo(s.x,s.y); cx.lineTo(s.x+d.x*Math.max(W,H),s.y+d.y*Math.max(W,H)); cx.stroke(); cx.setLineDash([]);
+      }
+    }
+  }
+  function draw(){
+    cx.clearRect(0,0,W,H);
+    if(mode==='aim'){var d=dirNow(); bow(d,m*0.5,true,m/MAXP);}
+    else if(mode==='idle'){bow({x:0,y:-1},0,true,0);}
+    else if(mode==='fly'){bow({x:0,y:-1},0,false,0); arrow(pos.x,pos.y,dir,74);}
+    else if(mode==='stuck'){arrow(pos.x,pos.y,dir,74);}
+  }
+  function loop(t){var dt=Math.min((t-lt)/1000,.05); lt=t; step(dt); draw(); requestAnimationFrame(loop);}
+  requestAnimationFrame(function(t){lt=t; loop(t);});
+  function burst(){
+    if(reduce) return;
+    var s=['💗','✨','🌸','💖','⭐'];
+    for(var i=0;i<20;i++){
+      var b=document.createElement('span'); b.className='burst'; b.textContent=s[i%s.length];
+      var a=Math.random()*Math.PI*2, d=90+Math.random()*130;
+      b.style.setProperty('--x',Math.cos(a)*d+'px'); b.style.setProperty('--y',Math.sin(a)*d+'px');
+      document.body.appendChild(b);
+      setTimeout(function(el){el.remove();}.bind(null,b),1700);
+    }
+  }
+  function type(el,text,delay,cb){
+    var n=0;
+    setTimeout(function step(){
+      if(reduce){el.textContent=text; if(cb)cb(); return;}
+      if(!el.firstChild){var a=document.createElement('span'),b=document.createElement('span'); b.style.visibility='hidden'; el.appendChild(a); el.appendChild(b);}
+      n++; el.firstChild.textContent=text.slice(0,n); el.lastChild.textContent=text.slice(n);
+      if(n<text.length) setTimeout(step,32); else if(cb) cb();
+    },delay);
+  }
+  function open(){
+    if(done) return; done=true; mode='stuck';
+    g.classList.remove('shake','locked'); g.classList.add('open'); document.body.classList.add('open');
+    g.setAttribute('aria-label','Gift box, opened.');
+    burst();
+    type(document.getElementById('l1'),'Soo, please accept my apology.',1300,function(){
+      type(document.getElementById('l2'),'I’m sorry for hurting you. You never deserved that, and I hate that I made you sad.',250,function(){
+        type(document.getElementById('l3'),'You are one of the best things in my life, and I will always try to make things right. Please forgive me? 💗',300,showUrdu);
+      });
+    });
+  }
+  var pages=document.querySelector('.pages'), h1=document.getElementById('h1');
+  function showUrdu(){
+    pages.classList.remove('u');
+    setTimeout(function(){ pages.classList.add('u'); setTimeout(closeMsg,10000); },2500);
+  }
+  function closeMsg(){
+    document.body.classList.add('closed'); h1.textContent='Message band ho gaya 💌'; tip.textContent='Dobara padhne ke liye gift par tap karein';
+  }
+  g.addEventListener('click',function(){
+    if(done&&document.body.classList.contains('closed')){ document.body.classList.remove('closed'); showUrdu(); }
+  });
+  g.addEventListener('keydown',function(e){ if(!done&&(e.key==='Enter'||e.key===' ')&&!e.repeat){ e.preventDefault(); open(); } });
+})();
+</script>
+</body>
+</html>
